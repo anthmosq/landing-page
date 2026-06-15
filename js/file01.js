@@ -2,6 +2,11 @@ import { fetchProducts } from "./functions";
 
 "use strict";
 
+/**
+ * Renderiza hasta seis productos en el contenedor principal.
+ *
+ * @returns {void} No devuelve ningún valor.
+ */
 const renderProducts = () => {
     fetchProducts('https://data-dawm.github.io/datum/reseller/products.json')
         .then(result => {
@@ -45,7 +50,48 @@ const renderProducts = () => {
         });
 };
 
+import { fetchCategories } from "./functions";
 
+/**
+ * Carga y muestra las categorías disponibles en un selector HTML.
+ *
+ * @returns {Promise<void>} Una promesa que finaliza cuando se actualiza el selector.
+ */
+async function renderCategories() {
+    try {
+        const result = await fetchCategories('https://data-dawm.github.io/datum/reseller/categories.xml');
+        if (result.success) {
+            let container = document.getElementById("categories");
+
+            container.innerHTML = `<option selected disabled>Seleccione una categoría</option>`;
+            const categoriesXML = result.body;
+            const categories = categoriesXML.getElementsByTagName("category");
+
+            for (let category of categories) {
+
+                let categoryHTML = `<option value="[ID]">[NAME]</option>`;
+
+                let id = category.getElementsByTagName("id")[0].textContent;
+                let name = category.getElementsByTagName("name")[0].textContent;
+                
+                categoryHTML = categoryHTML.replaceAll("[ID]", id);
+                categoryHTML = categoryHTML.replaceAll("[NAME]", name);
+
+                container.innerHTML += categoryHTML;
+            
+            }   
+        }
+    } catch (error) {
+        alert(result.body);
+    }
+}
+
+
+/**
+ * Activa la visualización del toast interactivo.
+ *
+ * @returns {void} No devuelve ningún valor.
+ */
 const showToast = () => {
     const toast = document.getElementById("toast-interactive");
     if (toast) {
@@ -53,6 +99,11 @@ const showToast = () => {
     }
 };
 
+/**
+ * Asocia el evento de clic al botón de demostración para abrir un video.
+ *
+ * @returns {void} No devuelve ningún valor.
+ */
 const showVideo = () => {
     const demo = document.getElementById("demo");
     if (demo) {
@@ -66,4 +117,5 @@ const showVideo = () => {
     showToast();
     showVideo();
     renderProducts();
+    renderCategories();
 })();
